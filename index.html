@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mafulo Quarterly Financial Tracker</title>
+    
+    <!-- PWA Meta Tags for Mobile Installation -->
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAA+0lEQVRYw+2WwQrCMAxFm4iH/QH/gH/g3YtXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePFv8g3pA5T0Y9VjWAAAAABJRU5ErkJggg==">
+    <link rel="manifest" href="data:application/manifest+json,{
+      \"name\": \"Mafulo Financial Tracker\",
+      \"short_name\": \"Mafulo Finance\",
+      \"description\": \"Quarterly financial tracking for Mafulo\",
+      \"start_url\": \".\",
+      \"display\": \"standalone\",
+      \"background_color\": \"#ffffff\",
+      \"theme_color\": \"#2c3e50\",
+      \"icons\": [
+        {
+          \"src\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAA+0lEQVRYw+2WwQrCMAxFm4iH/QH/gH/g3YtXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePHixYsXL168ePFv8g3pA5T0Y9VjWAAAAABJRU5ErkJggg==\",
+          \"sizes\": \"192x192\",
+          \"type\": \"image/png\"
+        }
+      ]
+    }">
+
+    <!-- SheetJS Library for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 10px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+        
+        .header-controls {
+            background: #ecf0f1;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .period-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .period-selector label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .system-tools {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        select, input {
+            padding: 8px 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 0;
+        }
+        
+        .section {
+            margin: 20px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            overflow-x: auto;
+        }
+        
+        .section-header {
+            background: #34495e;
+            color: white;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .section-header h3 {
+            margin: 0;
+            font-size: 15px;
+            text-align: center;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 600px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 6px;
+            text-align: left;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 12px;
+        }
+        
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            border: 1px solid #bdc3c7;
+            padding: 5px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .total-row {
+            background: #ecf0f1;
+            font-weight: bold;
+        }
+        
+        .summary-row {
+            background: #d5edf7;
+            font-weight: bold;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+            white-space: nowrap;
+            min-height: 35px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        button.primary {
+            background: #27ae60;
+        }
+        
+        button.primary:hover {
+            background: #219653;
+        }
+        
+        button.warning {
+            background: #e67e22;
+        }
+        
+        button.warning:hover {
+            background: #d35400;
+        }
+        
+        button.danger {
+            background: #e74c3c;
+        }
+        
+        button.danger:hover {
+            background: #c0392b;
+        }
+        
+        button.secondary {
+            background: #95a5a6;
+        }
+        
+        button.secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .amount-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .currency-input {
+            position: relative;
+        }
+        
+        .currency-input::before {
+            content: "R";
+            position: absolute;
+            left: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .currency-input input {
+            padding-left: 20px;
+        }
+        
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .status-message {
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        .status-success {
+            background: #d5f4e6;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+        
+        .status-error {
+            background: #fadbd8;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .status-warning {
+            background: #fef9e7;
+            color: #f39c12;
+            border: 1px solid #f39c12;
+        }
+        
+        .expense-category {
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 12px;
+        }
+        
+        .zar-symbol {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Quarterly Report Styles */
+        #quarterlyReportSection {
+            margin-top: 25px;
+        }
+
+        .header-row {
+            background: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+
+        .header-row td {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .subheader-row {
+            background: #ecf0f1;
+            font-weight: bold;
+        }
+
+        .income-row, .expense-row {
+            background: white;
+        }
+
+        .total-row {
+            background: #ecf0f1;
+            font-weight: bold;
+            border-top: 2px solid #bdc3c7;
+        }
+
+        .surplus-row {
+            background: #d5f4e6;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .deficit-row {
+            background: #fadbd8;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .empty-row {
+            height: 8px;
+            background: #f8f9fa;
+        }
+
+        .report-controls {
+            background: #d5edf7;
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .report-controls-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Validation Styles */
+        .error {
+            border-color: #e74c3c !important;
+            background-color: #fadbd8 !important;
+        }
+
+        .warning {
+            border-color: #f39c12 !important;
+            background-color: #fef5e7 !important;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 4px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #27ae60;
+            transition: width 0.3s ease;
+        }
+
+        .data-completeness {
+            background: #e8f6f3;
+            padding: 8px 10px;
+            border-radius: 4px;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .completeness-high { background: #d5f4e6; }
+        .completeness-medium { background: #fef9e7; }
+        .completeness-low { background: #fadbd8; }
+
+        .backup-status {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .budget-item-editor, .category-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 6px;
+            border: 1px solid #ecf0f1;
+            border-radius: 4px;
+            flex-wrap: wrap;
+        }
+
+        .budget-item-editor label {
+            min-width: 200px;
+            font-weight: bold;
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .modal-actions {
+            margin-top: 15px;
+            text-align: center;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .add-category {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .add-category input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .category-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .category-item span {
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .budget-editor {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Past Reports Section */
+        .past-reports-section {
+            margin-top: 25px;
+        }
+
+        .past-reports-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 8px;
+        }
+
+        .past-report-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .past-report-item:last-child {
+            border-bottom: none;
+        }
+
+        .past-report-item .report-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .past-report-item .report-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .disabled-input {
+            background-color: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .remaining-budget-positive {
+            color: #27ae60;
+        }
+
+        .remaining-budget-negative {
+            color: #e74c3c;
+        }
+
+        /* Budget display styles */
+        .budget-display {
+            line-height: 1.3;
+        }
+
+        .budget-remaining {
+            font-size: 10px;
+            font-weight: normal;
+            display: block;
+            margin-top: 2px;
+        }
+        
+        /* Budget transfer styles */
+        .budget-transfer {
+            background-color: #fef9e7;
+            border-left: 3px solid #f39c12;
+            padding: 6px;
+            margin: 4px 0;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        
+        .transfer-amount {
+            font-weight: bold;
+            color: #e67e22;
+        }
+        
+        .budget-exceeded {
+            background-color: #fef5e7;
+            border: 1px solid #f39c12;
+        }
+
+        /* Mobile-specific styles */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .header-controls {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .header-actions {
+                justify-content: flex-end;
+            }
+            
+            .system-tools {
+                justify-content: flex-start;
+            }
+            
+            .section-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .section-header h3 {
+                text-align: left;
+            }
+            
+            .report-controls {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .report-controls-row {
+                justify-content: flex-start;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 12px 8px;
+            }
+            
+            button {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header-controls, .system-tools {
+                padding: 8px;
+            }
+            
+            .period-selector {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 5px;
+            }
+            
+            .period-selector label {
+                text-align: center;
+            }
+            
+            .header-actions, .section-actions {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .modal-content {
+                padding: 10px;
+            }
+            
+            .budget-item-editor {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .budget-item-editor label {
+                min-width: auto;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .header-controls, .system-tools, .section-actions, button {
+                display: none !important;
+            }
+            
+            .section {
+                border: 1px solid #000;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mafulo Quarterly Financial Tracker</h1>
+        
+        <!-- Progress Display -->
+        <div id="dataCompleteness" class="data-completeness" style="display: none;">
+            <strong>Quarter Progress:</strong> 
+            <span id="completenessText">0/3 months completed (0%)</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Backup Status Display -->
+        <div id="backupStatus" class="data-completeness backup-status" style="display: none;">
+            <strong>Data Status:</strong> 
+            <span id="backupStatusText">All data is saved to your browser</span>
+            <small style="display: block; color: #666;">Last saved: <span id="lastBackupDate">Never</span></small>
+        </div>
+        
+        <!-- Header Controls -->
+        <div class="header-controls">
+            <div class="period-selector">
+                <label>Select Period:</label>
+                <select id="monthSelect">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                
+                <select id="yearSelect">
+                    <!-- Years will be populated dynamically -->
+                </select>
+            </div>
+            
+            <div class="header-actions">
+                <button id="loadBtn" class="secondary">Load Month Data</button>
+                <button id="resetBtn" class="danger">Reset Current Month</button>
+                <button id="quarterlyReportBtn" class="primary">Generate Quarterly Report</button>
+            </div>
+        </div>
+
+        <!-- System Tools -->
+        <div class="system-tools">
+            <button id="editBudgetBtn" class="secondary">Edit Budgets</button>
+            <button id="manageCategoriesBtn" class="secondary">Manage Categories</button>
+            <button id="exportAllData" class="secondary">Export All Data</button>
+            <button id="importData" class="secondary">Import Data</button>
+            <button id="resetAllData" class="danger">Reset All Data</button>
+            <button id="showPastReportsBtn" class="secondary">Show Past Reports</button>
+        </div>
+
+        <!-- Hidden file input for import -->
+        <input type="file" id="importFileInput" accept=".json" style="display: none;">
+
+        <!-- Status Messages -->
+        <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+        <!-- Income Section -->
+        <div class="section">
+            <div class="section-header">
+                <h3>INCOME</h3>
+                <div class="section-actions">
+                    <button id="saveBtn" class="primary">Save Month Data</button>
+                </div>
+            </div>
+            <table>
+                <tr>
+                    <td width="70%" class="expense-category">Funding received from Department of Social Development</td>
+                    <td width="30%">
+                        <div class="currency-input">
+                            <input type="number" id="dsdFunding" value="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="expense-category">Other Income</td>
+                    <td>
+                        <div class="currency-input">
+                            <input type="number" id="otherIncome" value="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </td>
+                </tr>
+                <tr class="total-row">
+                    <td><strong>Total Income</strong></td>
+                    <td id="totalIncome" class="amount-cell"><span class="zar-symbol">R</span> 0.00</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Expenses Section -->
+        <div class="section">
+            <div class="section-header">
+                <h3>EXPENSES</h3>
+                <div class="section-actions">
+                    <!-- No specific actions needed here since calculations are real-time -->
+                </div>
+            </div>
+            <table id="expensesTable">
+                <thead>
+                    <tr>
+                        <th width="30%">Expense Category</th>
+                        <th width="20%">Quarterly Budget (Remaining)</th>
+                        <th width="16%">DSD Spent</th>
+                        <th width="16%">Other Spent</th>
+                        <th width="18%">Total Spent</th>
+                    </tr>
+                </thead>
+                <tbody id="expensesBody">
+                    <!-- Expense rows will be generated here by JavaScript -->
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td><strong>Total Expenditure</strong></td>
+                        <td id="totalBudget" class="amount-cell">
+                            <div class="budget-display">
+                                <span class="zar-symbol">R</span> 0.00
+                                <span class="budget-remaining remaining-budget-positive">
+                                    Remaining: R 0.00
+                                </span>
+                            </div>
+                        </td>
+                        <td id="totalDSDSpent" class="amount-cell"><span class="zar-symbol">R</span> 0.00</td>
+                        <td id="totalOtherSpent" class="amount-cell"><span class="zar-symbol">R</span> 0.00</td>
+                        <td id="totalSpent" class="amount-cell"><span class="zar-symbol">R</span> 0.00</td>
+                    </tr>
+                    <tr class="summary-row">
+                        <td><strong>Surplus/(Deficit)</strong></td>
+                        <td colspan="4" id="surplusDeficit" class="amount-cell"><span class="zar-symbol">R</span> 0.00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Past Reports Section -->
+        <div class="section past-reports-section" id="pastReportsSection" style="display: none;">
+            <div class="section-header">
+                <h3>PAST REPORTS</h3>
+                <div class="section-actions">
+                    <button id="closePastReportsBtn" class="secondary">Close</button>
+                </div>
+            </div>
+            <div class="past-reports-list" id="pastReportsList">
+                <!-- Past reports will be listed here -->
+            </div>
+        </div>
+
+        <!-- Quarterly Report Section -->
+        <div class="section" id="quarterlyReportSection" style="display: none;">
+            <div class="section-header">
+                <h3>QUARTERLY FINANCIAL REPORT</h3>
+                <div class="section-actions">
+                    <button id="exportExcel" class="danger">Export to Excel</button>
+                </div>
+            </div>
+            
+            <div class="report-controls">
+                <div class="report-controls-row">
+                    <label><strong>Select Quarter:</strong></label>
+                    <select id="quarterSelect">
+                        <option value="1">Q1 (Jan-Mar)</option>
+                        <option value="2">Q2 (Apr-Jun)</option>
+                        <option value="3">Q3 (Jul-Sep)</option>
+                        <option value="4">Q4 (Oct-Dec)</option>
+                    </select>
+                    <select id="reportYearSelect">
+                        <!-- Years will be populated dynamically -->
+                    </select>
+                    <button id="generateQuarterlyReport" class="primary">Generate Report</button>
+                </div>
+            </div>
+
+            <!-- Quarterly Report Table -->
+            <table id="quarterlyReportTable">
+                <thead>
+                    <tr>
+                        <th width="40%">INCOME & EXPENSES</th>
+                        <th width="20%">Allocated budget per quarter as per SLA/COSTING FRAMEWORK</th>
+                        <th width="15%">Total expenditure for quarter (DSD Funding)</th>
+                        <th width="15%">Total expenditure for quarter (Other sources)</th>
+                        <th width="10%">Total expenditure for quarter as per invoice</th>
+                    </tr>
+                </thead>
+                <tbody id="quarterlyReportBody">
+                    <!-- Report will be generated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // === EXPENSE CATEGORIES ===
+        let expenseCategories = [
+            'Project Manager',
+            'Child and Youth Care Worker', 
+            'Project Administrator',
+            'Daily Meals',
+            'Cost of board members travel',
+            'Refreshments',
+            'Rental',
+            'Accounting/Bookkeeping',
+            'Psychosocial support',
+            'Telephone and Fax',
+            'Stationary',
+            'Cleaning Materials',
+            'Audit fees',
+            'Transport',
+            'UIF Charges',
+            'Bank charges',
+            'Other Expenses',
+            'Water,Electricity & Sanitation (Gas)'
+        ];
+
+        // === DEFAULT BUDGETS (from Excel) ===
+        const defaultBudgets = {
+            'Project Manager': 36765,
+            'Child and Youth Care Worker': 19491,
+            'Project Administrator': 11697,
+            'Daily Meals': 54945,
+            'Cost of board members travel': 306,
+            'Refreshments': 144,
+            'Rental': 1800,
+            'Accounting/Bookkeeping': 750,
+            'Psychosocial support': 1500,
+            'Telephone and Fax': 1188,
+            'Stationary': 600,
+            'Cleaning Materials': 150,
+            'Audit fees': 750,
+            'Transport': 5400,
+            'UIF Charges': 0,
+            'Bank charges': 0,
+            'Other Expenses': 0,
+            'Water,Electricity & Sanitation (Gas)': 1440
+        };
+
+        // === DATA STRUCTURE ===
+        let financialData = {
+            currentQuarter: 'Q1',
+            quarters: {
+                'Q1': { months: ['1', '2', '3'], startMonth: '1' },
+                'Q2': { months: ['4', '5', '6'], startMonth: '4' },
+                'Q3': { months: ['7', '8', '9'], startMonth: '7' },
+                'Q4': { months: ['10', '11', '12'], startMonth: '10' }
+            },
+            monthlyData: {},
+            settings: {
+                categories: [...expenseCategories],
+                budgets: { ...defaultBudgets }
+            },
+            pastReports: [] // Store information about past generated reports
+        };
+
+        // === BUDGET TRANSFER TRACKING ===
+        let budgetTransfers = {};
+
+        // === YEAR MANAGEMENT ===
+        function initializeYearDropdown() {
+            const yearSelect = document.getElementById('yearSelect');
+            const reportYearSelect = document.getElementById('reportYearSelect');
+            
+            const currentYear = new Date().getFullYear();
+            const startYear = 2020;
+            const endYear = currentYear + 5;
+            
+            yearSelect.innerHTML = '';
+            reportYearSelect.innerHTML = '';
+            
+            for (let year = startYear; year <= endYear; year++) {
+                const option = `<option value="${year}" ${year === currentYear ? 'selected' : ''}>${year}</option>`;
+                yearSelect.innerHTML += option;
+                reportYearSelect.innerHTML += option;
+            }
+        }
+
+        // === FIXED CUMULATIVE BUDGET FUNCTIONS ===
+        function getCumulativeBudgetRemaining(year, month, category) {
+            const quarter = getCurrentQuarter(month);
+            const quarterMonths = financialData.quarters[quarter].months;
+            const currentMonthIndex = quarterMonths.indexOf(month);
+            
+            const originalBudget = financialData.settings.budgets[category] || 0;
+            
+            // Calculate cumulative DSD spent from ALL previous months in the quarter
+            let cumulativeDSDSpent = 0;
+            for (let i = 0; i <= currentMonthIndex; i++) {
+                const currentMonth = quarterMonths[i];
+                const monthData = getMonthlyData(year, currentMonth);
+                const expense = monthData.expenses.find(exp => exp.category === category);
+                if (expense) {
+                    cumulativeDSDSpent += expense.dsdSpent || 0;
+                }
+            }
+            
+            const remainingBudget = Math.max(0, originalBudget - cumulativeDSDSpent);
+            
+            return remainingBudget;
+        }
+
+        function getCumulativeDSDSpent(year, month, category) {
+            const quarter = getCurrentQuarter(month);
+            const quarterMonths = financialData.quarters[quarter].months;
+            const currentMonthIndex = quarterMonths.indexOf(month);
+            
+            let cumulativeDSDSpent = 0;
+            for (let i = 0; i <= currentMonthIndex; i++) {
+                const currentMonth = quarterMonths[i];
+                const monthData = getMonthlyData(year, currentMonth);
+                const expense = monthData.expenses.find(exp => exp.category === category);
+                if (expense) {
+                    cumulativeDSDSpent += expense.dsdSpent || 0;
+                }
+            }
+            
+            return cumulativeDSDSpent;
+        }
+
+        // === FIXED BUDGET PROTECTION SYSTEM ===
+        function handleBudgetExcess(category, dsdInput, otherInput, year, month) {
+            const categoryId = category.replace(/[,\s]/g, '_');
+            const budgetCell = document.getElementById(`budget_${categoryId}`);
+            
+            // Get current values
+            const dsdValue = parseFloat(dsdInput.value) || 0;
+            const otherValue = parseFloat(otherInput.value) || 0;
+            
+            // Calculate remaining budget including current month's spending
+            const remainingBudget = getCumulativeBudgetRemaining(year, month, category);
+            
+            // Check if current DSD spending would exceed remaining budget
+            if (dsdValue > remainingBudget) {
+                const excessAmount = dsdValue - remainingBudget;
+                
+                // Transfer excess to Other Spent
+                const newDSDValue = remainingBudget;
+                const newOtherValue = otherValue + excessAmount;
+                
+                // Update input values
+                dsdInput.value = newDSDValue;
+                otherInput.value = newOtherValue;
+                
+                // Store transfer information
+                if (!budgetTransfers[category]) {
+                    budgetTransfers[category] = 0;
+                }
+                budgetTransfers[category] += excessAmount;
+                
+                // Show notification
+                showStatus(`Budget exceeded for ${category}. R${excessAmount.toFixed(2)} transferred to Other Spent.`, 'warning');
+                
+                // Update budget cell to show transfer
+                updateBudgetCellWithTransfer(category, budgetCell, remainingBudget, excessAmount);
+                
+                // Add visual indicator to the input
+                dsdInput.classList.add('budget-exceeded');
+                
+                return true; // Transfer occurred
+            } else {
+                // Remove visual indicators if within budget
+                dsdInput.classList.remove('budget-exceeded');
+                
+                // Clear transfer if budget is now sufficient
+                if (budgetTransfers[category] && dsdValue <= remainingBudget) {
+                    delete budgetTransfers[category];
+                    updateBudgetCellDisplay(category, budgetCell, year, month);
+                }
+                
+                return false; // No transfer needed
+            }
+        }
+
+        function updateBudgetCellWithTransfer(category, budgetCell, remainingBudget, transferAmount) {
+            const originalBudget = financialData.settings.budgets[category] || 0;
+            
+            budgetCell.innerHTML = `
+                <div class="budget-display">
+                    ${formatCurrency(remainingBudget)}
+                    <div class="budget-transfer">
+                        <span class="transfer-amount">R${transferAmount.toFixed(2)}</span> transferred to Other Spent
+                    </div>
+                    <span class="budget-remaining remaining-budget-positive">
+                        Original: ${formatCurrencyPlain(originalBudget)} | 
+                        Remaining: ${formatCurrencyPlain(remainingBudget)}
+                    </span>
+                </div>
+            `;
+        }
+
+        function updateBudgetCellDisplay(category, budgetCell, year, month) {
+            const remainingBudget = getCumulativeBudgetRemaining(year, month, category);
+            const originalBudget = financialData.settings.budgets[category] || 0;
+            const cumulativeDSDSpent = getCumulativeDSDSpent(year, month, category);
+            const isOverBudget = cumulativeDSDSpent > originalBudget;
+            
+            budgetCell.innerHTML = `
+                <div class="budget-display">
+                    ${formatCurrency(remainingBudget)}
+                    <span class="budget-remaining ${isOverBudget ? 'remaining-budget-negative' : 'remaining-budget-positive'}">
+                        Original: ${formatCurrencyPlain(originalBudget)} | 
+                        Remaining: ${formatCurrencyPlain(remainingBudget)}
+                        ${isOverBudget ? ' (Over budget!)' : ''}
+                    </span>
+                </div>
+            `;
+        }
+
+        // === FIXED SURPLUS/DEFICIT CALCULATION ===
+        function calculateTotals() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            
+            // Calculate income totals
+            const dsdFunding = parseFloat(document.getElementById('dsdFunding').value) || 0;
+            const otherIncome = parseFloat(document.getElementById('otherIncome').value) || 0;
+            const totalIncome = dsdFunding + otherIncome;
+            document.getElementById('totalIncome').innerHTML = formatCurrency(totalIncome);
+            
+            // Calculate expense totals
+            let totalBudget = 0;
+            let totalRemainingBudget = 0;
+            let totalDSDSpent = 0;
+            let totalOtherSpent = 0;
+            let totalSpent = 0;
+            
+            expenseCategories.forEach(category => {
+                const categoryId = category.replace(/[,\s]/g, '_');
+                const remainingBudget = getCumulativeBudgetRemaining(year, month, category);
+                const dsdSpent = parseFloat(document.getElementById(`dsd_${categoryId}`).value) || 0;
+                const otherSpent = parseFloat(document.getElementById(`other_${categoryId}`).value) || 0;
+                const categoryTotal = dsdSpent + otherSpent;
+                
+                // Calculate cumulative DSD spent including current month
+                const cumulativeDSDSpent = getCumulativeDSDSpent(year, month, category);
+                
+                // Update category total cell
+                const totalCell = document.getElementById(`total_${categoryId}`);
+                if (totalCell) {
+                    totalCell.innerHTML = formatCurrency(categoryTotal);
+                }
+                
+                // Update budget cell to show cumulative remaining budget
+                const budgetCell = document.getElementById(`budget_${categoryId}`);
+                if (budgetCell) {
+                    updateBudgetCellDisplay(category, budgetCell, year, month);
+                }
+                
+                totalBudget += financialData.settings.budgets[category] || 0;
+                totalRemainingBudget += remainingBudget;
+                totalDSDSpent += dsdSpent;
+                totalOtherSpent += otherSpent;
+                totalSpent += categoryTotal;
+            });
+            
+            // === FIXED SURPLUS/DEFICIT CALCULATION ===
+            // Get cumulative DSD spent for the entire quarter up to current month
+            let cumulativeQuarterDSDSpent = 0;
+            const quarter = getCurrentQuarter(month);
+            const quarterMonths = financialData.quarters[quarter].months;
+            const currentMonthIndex = quarterMonths.indexOf(month);
+            
+            for (let i = 0; i <= currentMonthIndex; i++) {
+                const qMonth = quarterMonths[i];
+                const qMonthData = getMonthlyData(year, qMonth);
+                qMonthData.expenses.forEach(expense => {
+                    cumulativeQuarterDSDSpent += expense.dsdSpent || 0;
+                });
+            }
+            
+            // Use the quarterly DSD funding (from first month) for surplus/deficit calculation
+            const firstMonthData = getMonthlyData(year, financialData.quarters[quarter].startMonth);
+            const quarterlyDSDFunding = firstMonthData.dsdFunding || 0;
+            
+            const surplusDeficit = quarterlyDSDFunding - cumulativeQuarterDSDSpent;
+            
+            // Update footer totals
+            document.getElementById('totalBudget').innerHTML = `
+                <div class="budget-display">
+                    ${formatCurrency(totalRemainingBudget)}
+                    <span class="budget-remaining ${totalRemainingBudget >= 0 ? 'remaining-budget-positive' : 'remaining-budget-negative'}">
+                        Original: ${formatCurrencyPlain(totalBudget)} | 
+                        Remaining: ${formatCurrencyPlain(totalRemainingBudget)}
+                    </span>
+                </div>
+            `;
+            document.getElementById('totalDSDSpent').innerHTML = formatCurrency(totalDSDSpent);
+            document.getElementById('totalOtherSpent').innerHTML = formatCurrency(totalOtherSpent);
+            document.getElementById('totalSpent').innerHTML = formatCurrency(totalSpent);
+            
+            // Update surplus/deficit with cumulative calculation
+            const surplusDeficitEl = document.getElementById('surplusDeficit');
+            surplusDeficitEl.innerHTML = formatCurrency(surplusDeficit);
+            surplusDeficitEl.className = `amount-cell ${surplusDeficit >= 0 ? 'positive' : 'negative'}`;
+        }
+
+        // === BUDGET MANAGEMENT FUNCTIONS ===
+        function openBudgetEditor() {
+            const editorHTML = `
+                <div class="modal-overlay" id="budgetModal">
+                    <div class="modal-content">
+                        <h3>Edit Quarterly Budgets</h3>
+                        <div class="budget-editor">
+                            ${expenseCategories.map(category => `
+                                <div class="budget-item-editor">
+                                    <label>${category}:</label>
+                                    <input type="number" id="edit_${category.replace(/[,\s]/g, '_')}" 
+                                           value="${financialData.settings.budgets[category] || 0}" 
+                                           step="0.01" placeholder="0.00">
+                                    <span class="zar-symbol">R</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="modal-actions">
+                            <button onclick="saveBudgets()" class="primary">Save Budgets</button>
+                            <button onclick="closeBudgetEditor()" class="secondary">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', editorHTML);
+        }
+
+        function closeBudgetEditor() {
+            const modal = document.getElementById('budgetModal');
+            if (modal) modal.remove();
+        }
+
+        function saveBudgets() {
+            expenseCategories.forEach(category => {
+                const inputId = `edit_${category.replace(/[,\s]/g, '_')}`;
+                const input = document.getElementById(inputId);
+                if (input) {
+                    financialData.settings.budgets[category] = parseFloat(input.value) || 0;
+                }
+            });
+            
+            localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+            closeBudgetEditor();
+            createExpenseRows();
+            showStatus('Budgets updated successfully!', 'success');
+        }
+
+        // === CATEGORY MANAGEMENT FUNCTIONS ===
+        function openCategoryManager() {
+            const editorHTML = `
+                <div class="modal-overlay" id="categoryModal">
+                    <div class="modal-content">
+                        <h3>Manage Expense Categories</h3>
+                        <div class="category-editor">
+                            <div class="add-category">
+                                <input type="text" id="newCategoryName" placeholder="New category name">
+                                <button onclick="addNewCategory()" class="primary">Add Category</button>
+                            </div>
+                            <div class="category-list">
+                                ${expenseCategories.map(category => `
+                                    <div class="category-item">
+                                        <span>${category}</span>
+                                        <button onclick="removeCategory('${category}')" class="danger" ${expenseCategories.length <= 1 ? 'disabled' : ''}>Remove</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button onclick="closeCategoryManager()" class="secondary">Done</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', editorHTML);
+        }
+
+        function closeCategoryManager() {
+            const modal = document.getElementById('categoryModal');
+            if (modal) modal.remove();
+        }
+
+        function addNewCategory() {
+            const newCategory = document.getElementById('newCategoryName').value.trim();
+            if (!newCategory) {
+                showStatus('Please enter a category name', 'error');
+                return;
+            }
+            
+            if (expenseCategories.includes(newCategory)) {
+                showStatus('Category already exists', 'error');
+                return;
+            }
+            
+            expenseCategories.push(newCategory);
+            financialData.settings.categories = [...expenseCategories];
+            financialData.settings.budgets[newCategory] = 0;
+            
+            // Update all existing monthly data with new category
+            Object.keys(financialData.monthlyData).forEach(year => {
+                Object.keys(financialData.monthlyData[year]).forEach(month => {
+                    financialData.monthlyData[year][month].expenses.push({
+                        category: newCategory,
+                        dsdSpent: 0,
+                        otherSpent: 0
+                    });
+                });
+            });
+            
+            localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+            closeCategoryManager();
+            createExpenseRows();
+            showStatus(`Category "${newCategory}" added successfully!`, 'success');
+        }
+
+        function removeCategory(categoryToRemove) {
+            if (expenseCategories.length <= 1) {
+                showStatus('Cannot remove the last category', 'error');
+                return;
+            }
+            
+            if (!confirm(`Remove category "${categoryToRemove}"? This will delete all data for this category.`)) {
+                return;
+            }
+            
+            const index = expenseCategories.indexOf(categoryToRemove);
+            expenseCategories.splice(index, 1);
+            financialData.settings.categories = [...expenseCategories];
+            delete financialData.settings.budgets[categoryToRemove];
+            
+            // Remove from all existing monthly data
+            Object.keys(financialData.monthlyData).forEach(year => {
+                Object.keys(financialData.monthlyData[year]).forEach(month => {
+                    financialData.monthlyData[year][month].expenses = 
+                        financialData.monthlyData[year][month].expenses.filter(exp => exp.category !== categoryToRemove);
+                });
+            });
+            
+            localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+            closeCategoryManager();
+            createExpenseRows();
+            showStatus(`Category "${categoryToRemove}" removed`, 'success');
+        }
+
+        // === VALIDATION FUNCTIONS ===
+        function validateIncomeInputs() {
+            const dsdFunding = document.getElementById('dsdFunding').value;
+            const otherIncome = document.getElementById('otherIncome').value;
+            
+            let errors = [];
+            
+            // Check for negative numbers
+            if (dsdFunding && parseFloat(dsdFunding) < 0) {
+                errors.push('DSD Funding cannot be negative');
+                document.getElementById('dsdFunding').classList.add('error');
+            } else {
+                document.getElementById('dsdFunding').classList.remove('error');
+            }
+            
+            if (otherIncome && parseFloat(otherIncome) < 0) {
+                errors.push('Other Income cannot be negative');
+                document.getElementById('otherIncome').classList.add('error');
+            } else {
+                document.getElementById('otherIncome').classList.remove('error');
+            }
+            
+            return errors;
+        }
+
+        function validateExpenseInputs() {
+            let errors = [];
+            
+            expenseCategories.forEach(category => {
+                const categoryId = category.replace(/[,\s]/g, '_');
+                const dsdInput = document.getElementById(`dsd_${categoryId}`);
+                const otherInput = document.getElementById(`other_${categoryId}`);
+                
+                if (dsdInput.value && parseFloat(dsdInput.value) < 0) {
+                    errors.push(`${category} - DSD spent cannot be negative`);
+                    dsdInput.classList.add('error');
+                } else {
+                    dsdInput.classList.remove('error');
+                }
+                
+                if (otherInput.value && parseFloat(otherInput.value) < 0) {
+                    errors.push(`${category} - Other spent cannot be negative`);
+                    otherInput.classList.add('error');
+                } else {
+                    otherInput.classList.remove('error');
+                }
+            });
+            
+            return errors;
+        }
+
+        function validateMonthlyData() {
+            const incomeErrors = validateIncomeInputs();
+            const expenseErrors = validateExpenseInputs();
+            const allErrors = [...incomeErrors, ...expenseErrors];
+            
+            if (allErrors.length > 0) {
+                showStatus('Please fix the following errors: ' + allErrors.join(', '), 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function validateQuarterlyData(year, quarter) {
+            const quarterMonths = financialData.quarters[`Q${quarter}`].months;
+            let missingMonths = [];
+            
+            quarterMonths.forEach(month => {
+                const monthData = getMonthlyData(year, month);
+                if (!monthData.dsdFunding && !monthData.otherIncome) {
+                    missingMonths.push(getMonthName(month));
+                }
+            });
+            
+            if (missingMonths.length > 0) {
+                showStatus(`Warning: Missing data for months: ${missingMonths.join(', ')}`, 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // === DATA INTEGRITY FUNCTIONS ===
+        function updateLastSaved() {
+            const now = new Date();
+            const timestamp = now.toLocaleString('en-ZA', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            console.log(`Last saved: ${timestamp}`);
+        }
+
+        function getDataCompleteness(year, quarter) {
+            const quarterMonths = financialData.quarters[`Q${quarter}`].months;
+            let completedMonths = 0;
+            
+            quarterMonths.forEach(month => {
+                const monthData = getMonthlyData(year, month);
+                if (monthData.dsdFunding !== null || monthData.otherIncome !== null) {
+                    completedMonths++;
+                }
+            });
+            
+            return {
+                completed: completedMonths,
+                total: quarterMonths.length,
+                percentage: Math.round((completedMonths / quarterMonths.length) * 100)
+            };
+        }
+
+        function showDataCompleteness() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const quarter = getCurrentQuarter(month);
+            
+            const completeness = getDataCompleteness(year, quarter);
+            
+            if (completeness.percentage < 100) {
+                showStatus(`Quarter progress: ${completeness.completed}/${completeness.total} months completed (${completeness.percentage}%)`, 'success');
+            } else {
+                showStatus('Quarter complete! Ready to generate final report ✓', 'success');
+            }
+        }
+
+        function updateProgressDisplay() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const quarter = getCurrentQuarter(month);
+            
+            const completeness = getDataCompleteness(year, quarter);
+            const completenessEl = document.getElementById('dataCompleteness');
+            const textEl = document.getElementById('completenessText');
+            const progressEl = document.getElementById('progressFill');
+            
+            textEl.textContent = `${completeness.completed}/${completeness.total} months completed (${completeness.percentage}%)`;
+            progressEl.style.width = `${completeness.percentage}%`;
+            
+            // Show/hide based on progress
+            if (completeness.percentage > 0) {
+                completenessEl.style.display = 'block';
+                
+                // Color coding
+                completenessEl.className = 'data-completeness ';
+                if (completeness.percentage >= 80) completenessEl.classList.add('completeness-high');
+                else if (completeness.percentage >= 50) completenessEl.classList.add('completeness-medium');
+                else completenessEl.classList.add('completeness-low');
+            } else {
+                completenessEl.style.display = 'none';
+            }
+        }
+
+        function updateBackupStatus() {
+            const hasData = localStorage.getItem('mafuloFinancialData');
+            const statusEl = document.getElementById('backupStatus');
+            const textEl = document.getElementById('backupStatusText');
+            const dateEl = document.getElementById('lastBackupDate');
+            
+            if (hasData) {
+                try {
+                    const data = JSON.parse(hasData);
+                    const lastSave = data.lastBackup || 'Never';
+                    
+                    textEl.textContent = 'All data is saved to your browser';
+                    dateEl.textContent = lastSave;
+                    statusEl.style.display = 'block';
+                } catch (e) {
+                    textEl.textContent = 'Data format error';
+                    dateEl.textContent = 'Unknown';
+                    statusEl.style.display = 'block';
+                }
+            } else {
+                textEl.textContent = 'No data saved yet';
+                dateEl.textContent = 'Never';
+                statusEl.style.display = 'block';
+            }
+        }
+
+        // === EXCEL EXPORT FUNCTIONS ===
+        function exportToExcel() {
+            const quarter = document.getElementById('quarterSelect').value;
+            const year = document.getElementById('reportYearSelect').value;
+            
+            // Validate data before export
+            if (!validateQuarterlyData(year, quarter)) {
+                showStatus('Please complete all monthly data before exporting to Excel', 'error');
+                return;
+            }
+            
+            const quarterData = getQuarterlyData(year, quarter);
+            const workbook = generateExcelWorkbook(quarterData, quarter, year);
+            
+            // Export the workbook
+            const fileName = `Mafulo_Quarterly_Report_Q${quarter}_${year}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+            
+            // Save report info for future reference
+            saveReportInfo(quarter, year, fileName);
+            
+            showStatus(`Excel file "${fileName}" generated successfully!`, 'success');
+        }
+
+        function generateExcelWorkbook(quarterlyData, quarter, year) {
+            // Create a new workbook
+            const workbook = XLSX.utils.book_new();
+            
+            // Create the main report sheet
+            const reportData = generateExcelReportData(quarterlyData, quarter, year);
+            const worksheet = XLSX.utils.aoa_to_sheet(reportData);
+            
+            // Set column widths to match the "send to kabelo" format
+            const colWidths = [
+                { wch: 45 }, // Column A - Description
+                { wch: 20 }, // Column B - Empty/Costing framework %
+                { wch: 25 }, // Column C - Budget
+                { wch: 25 }, // Column D - DSD Spent
+                { wch: 25 }, // Column E - Other Spent
+                { wch: 25 }  // Column F - Total
+            ];
+            worksheet['!cols'] = colWidths;
+            
+            // Add the worksheet to the workbook
+            XLSX.utils.book_append_sheet(workbook, worksheet, `Q${quarter} ${year} Report`);
+            
+            return workbook;
+        }
+
+        function generateExcelReportData(quarterlyData, quarter, year) {
+            const reportData = [];
+            
+            // INCOME SECTION - Match exact format from "send to kabelo"
+            reportData.push(['INCOME']);
+            reportData.push([
+                'Funding received from Department of Social Development',
+                '',
+                quarterlyData.income.dsdFunding || 0
+            ]);
+            reportData.push([
+                'Other Income',
+                '',
+                quarterlyData.income.otherIncome || 0,
+                '',
+                0
+            ]);
+            reportData.push([
+                'Total Income',
+                '',
+                quarterlyData.income.totalIncome || 0
+            ]);
+            reportData.push(['']); // Empty row
+            reportData.push(['']); // Empty row
+            
+            // DETAIL HEADER
+            reportData.push([
+                'DETAIL',
+                '',
+                'Allocated budget per quarter as per SLA/COSTING FRAMEWORK',
+                'Total expenditure for quarter (DSD Funding)',
+                'Total expenditure for quarter (Other sources)',
+                'Total expenditure for quarter as per invoice'
+            ]);
+            reportData.push(['']); // Empty row
+            
+            // EXPENSES SECTION
+            reportData.push(['EXPENSES']);
+            reportData.push(['Operating Expenses', 'Costing framework %']);
+            reportData.push(['']); // Empty row
+            
+            // Expense rows - match exact formatting from "send to kabelo"
+            let totalBudget = 0;
+            let totalDSDSpent = 0;
+            let totalOtherSpent = 0;
+            let totalSpent = 0;
+            
+            expenseCategories.forEach(category => {
+                const expense = quarterlyData.expenses[category];
+                const budget = expense.budget || 0;
+                const dsdSpent = expense.dsdSpent || 0;
+                const otherSpent = expense.otherSpent || 0;
+                const total = expense.totalSpent || 0;
+                
+                // Format exactly like "send to kabelo" - with R prefix and proper number formatting
+                let formattedBudget;
+                if (budget > 0) {
+                    formattedBudget = `R${formatNumberWithCommas(budget.toFixed(2))}`;
+                } else if (budget === 0) {
+                    formattedBudget = budget;
+                } else {
+                    formattedBudget = budget;
+                }
+                
+                const formattedDSDSpent = dsdSpent > 0 ? `R${formatNumberWithCommas(dsdSpent.toFixed(2))}` : 'R0.00';
+                const formattedOtherSpent = otherSpent > 0 ? `R${formatNumberWithCommas(otherSpent.toFixed(2))}` : 'R0.00';
+                const formattedTotal = total > 0 ? `R${formatNumberWithCommas(total.toFixed(2))}` : 'R0.00';
+                
+                reportData.push([
+                    category,
+                    '',
+                    formattedBudget,
+                    formattedDSDSpent,
+                    formattedOtherSpent,
+                    formattedTotal
+                ]);
+                
+                totalBudget += budget;
+                totalDSDSpent += dsdSpent;
+                totalOtherSpent += otherSpent;
+                totalSpent += total;
+            });
+            
+            // Total Expenditure - match exact formatting
+            reportData.push([
+                'Total Expenditure',
+                '',
+                `R${formatNumberWithSpaces(totalBudget.toFixed(2))}`,
+                `R${formatNumberWithCommas(totalDSDSpent.toFixed(2))}`,
+                `R${formatNumberWithCommas(totalOtherSpent.toFixed(2))}`,
+                `R${formatNumberWithCommas(totalSpent.toFixed(2))}`
+            ]);
+            
+            // Assets section
+            reportData.push(['Assets (Specify)']);
+            reportData.push(['-']);
+            reportData.push(['']); // Empty row
+            
+            // Final Total Expenditure (duplicate) - with spaces
+            reportData.push([
+                'Total Expenditure',
+                '',
+                `R ${formatNumberWithSpaces(totalBudget.toFixed(2))}`,
+                `R${formatNumberWithCommas(totalDSDSpent.toFixed(2))}`,
+                `R${formatNumberWithCommas(totalOtherSpent.toFixed(2))}`,
+                `R ${formatNumberWithSpaces(totalSpent.toFixed(2))}`
+            ]);
+            
+            // Surplus/Deficit - match exact formatting
+            const surplusDeficit = (quarterlyData.income.dsdFunding || 0) - totalDSDSpent;
+            reportData.push([
+                'Surplus/(deficit)',
+                '',
+                '',
+                '',
+                '',
+                formatNumberWithCommas(surplusDeficit.toFixed(2))
+            ]);
+            
+            return reportData;
+        }
+
+        function formatNumberWithCommas(num) {
+            return parseFloat(num || 0).toLocaleString('en-ZA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatNumberWithSpaces(num) {
+            return parseFloat(num || 0).toLocaleString('en-ZA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+                useGrouping: true
+            }).replace(/,/g, ' ');
+        }
+
+        // === PAST REPORTS FUNCTIONS ===
+        function saveReportInfo(quarter, year, fileName) {
+            const reportInfo = {
+                quarter: quarter,
+                year: year,
+                fileName: fileName,
+                generatedDate: new Date().toLocaleDateString('en-ZA'),
+                // Store the actual data needed to regenerate the report
+                data: getQuarterlyData(year, quarter)
+            };
+            
+            // Add to past reports if not already there
+            const existingIndex = financialData.pastReports.findIndex(
+                report => report.quarter === quarter && report.year === year
+            );
+            
+            if (existingIndex === -1) {
+                financialData.pastReports.push(reportInfo);
+            } else {
+                financialData.pastReports[existingIndex] = reportInfo;
+            }
+            
+            localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+        }
+
+        function showPastReports() {
+            const pastReportsSection = document.getElementById('pastReportsSection');
+            const pastReportsList = document.getElementById('pastReportsList');
+            
+            pastReportsList.innerHTML = '';
+            
+            if (financialData.pastReports.length === 0) {
+                pastReportsList.innerHTML = '<p style="text-align: center; padding: 20px;">No past reports available</p>';
+            } else {
+                // Sort reports by year and quarter (newest first)
+                financialData.pastReports.sort((a, b) => {
+                    if (a.year !== b.year) return b.year - a.year;
+                    return b.quarter - a.quarter;
+                });
+                
+                financialData.pastReports.forEach(report => {
+                    const reportItem = document.createElement('div');
+                    reportItem.className = 'past-report-item';
+                    reportItem.innerHTML = `
+                        <div class="report-info">
+                            <strong>Q${report.quarter} ${report.year}</strong>
+                            <div style="font-size: 12px; color: #666;">Generated: ${report.generatedDate}</div>
+                        </div>
+                        <div class="report-actions">
+                            <button onclick="regenerateReport('${report.quarter}', '${report.year}')" class="primary">Download</button>
+                            <button onclick="deleteReport('${report.quarter}', '${report.year}')" class="danger">Delete</button>
+                        </div>
+                    `;
+                    pastReportsList.appendChild(reportItem);
+                });
+            }
+            
+            pastReportsSection.style.display = 'block';
+        }
+
+        function regenerateReport(quarter, year) {
+            // Regenerate and download the report
+            const quarterData = getQuarterlyData(year, quarter);
+            const workbook = generateExcelWorkbook(quarterData, quarter, year);
+            
+            const fileName = `Mafulo_Quarterly_Report_Q${quarter}_${year}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+            
+            showStatus(`Report Q${quarter} ${year} downloaded successfully!`, 'success');
+        }
+
+        function deleteReport(quarter, year) {
+            if (confirm(`Delete report for Q${quarter} ${year}?`)) {
+                financialData.pastReports = financialData.pastReports.filter(
+                    report => !(report.quarter === quarter && report.year === year)
+                );
+                
+                localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+                showPastReports();
+                showStatus('Report deleted', 'success');
+            }
+        }
+
+        function closePastReports() {
+            document.getElementById('pastReportsSection').style.display = 'none';
+        }
+
+        // === DATA BACKUP FUNCTIONS ===
+        function exportAllData() {
+            const dataStr = JSON.stringify(financialData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `mafulo_financial_data_${new Date().toISOString().split('T')[0]}.json`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showStatus('All data exported successfully!', 'success');
+        }
+
+        function importAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // Validate the imported data structure
+                    if (!importedData.monthlyData || !importedData.settings) {
+                        throw new Error('Invalid data format');
+                    }
+                    
+                    // Confirm before overwriting
+                    if (confirm('This will replace all current data. Continue?')) {
+                        financialData = importedData;
+                        // Update the global expenseCategories array
+                        expenseCategories = [...financialData.settings.categories];
+                        localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+                        
+                        // Reload the current month to refresh UI
+                        loadMonthData();
+                        updateProgressDisplay();
+                        updateBackupStatus();
+                        
+                        showStatus('Data imported successfully!', 'success');
+                    }
+                } catch (error) {
+                    showStatus('Error importing data: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset the file input
+            event.target.value = '';
+        }
+
+        function resetAllData() {
+            if (confirm('This will delete ALL data and reset to defaults. This cannot be undone!')) {
+                localStorage.removeItem('mafuloFinancialData');
+                financialData = {
+                    currentQuarter: 'Q1',
+                    quarters: {
+                        'Q1': { months: ['1', '2', '3'], startMonth: '1' },
+                        'Q2': { months: ['4', '5', '6'], startMonth: '4' },
+                        'Q3': { months: ['7', '8', '9'], startMonth: '7' },
+                        'Q4': { months: ['10', '11', '12'], startMonth: '10' }
+                    },
+                    monthlyData: {},
+                    settings: {
+                        categories: [...expenseCategories],
+                        budgets: { ...defaultBudgets }
+                    },
+                    pastReports: []
+                };
+                
+                // Reload the application
+                loadMonthData();
+                updateProgressDisplay();
+                updateBackupStatus();
+                
+                showStatus('All data reset to defaults', 'success');
+            }
+        }
+
+        // === UTILITY FUNCTIONS ===
+        function formatCurrency(amount) {
+            return '<span class="zar-symbol">R</span> ' + parseFloat(amount || 0).toLocaleString('en-ZA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatCurrencyPlain(amount) {
+            return 'R ' + parseFloat(amount || 0).toLocaleString('en-ZA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function showStatus(message, type = 'success') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+            
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function getCurrentQuarter(month) {
+            for (const [quarter, data] of Object.entries(financialData.quarters)) {
+                if (data.months.includes(month)) {
+                    return quarter;
+                }
+            }
+            return 'Q1';
+        }
+
+        function getQuarterStartMonth(quarter) {
+            return financialData.quarters[quarter].startMonth;
+        }
+
+        function isFirstMonthOfQuarter(month) {
+            const quarter = getCurrentQuarter(month);
+            return financialData.quarters[quarter].startMonth === month;
+        }
+
+        // === DATA MANAGEMENT FUNCTIONS ===
+        function getMonthlyData(year, month) {
+            if (!financialData.monthlyData[year]) {
+                financialData.monthlyData[year] = {};
+            }
+            if (!financialData.monthlyData[year][month]) {
+                financialData.monthlyData[year][month] = {
+                    dsdFunding: null,
+                    otherIncome: null,
+                    expenses: expenseCategories.map(category => ({
+                        category: category,
+                        dsdSpent: 0,
+                        otherSpent: 0
+                    }))
+                };
+            }
+            return financialData.monthlyData[year][month];
+        }
+
+        function calculateCurrentFunding(year, month) {
+            const currentQuarter = getCurrentQuarter(month);
+            const quarterStartMonth = getQuarterStartMonth(currentQuarter);
+            
+            // If this is the first month of quarter, use entered value or default
+            if (month === quarterStartMonth) {
+                const currentData = getMonthlyData(year, month);
+                return {
+                    dsd: currentData.dsdFunding !== null ? currentData.dsdFunding : 136926,
+                    other: currentData.otherIncome !== null ? currentData.otherIncome : 170000
+                };
+            }
+            
+            // For subsequent months, use the first month's funding
+            const firstMonthData = getMonthlyData(year, quarterStartMonth);
+            
+            return {
+                dsd: firstMonthData.dsdFunding !== null ? firstMonthData.dsdFunding : 136926,
+                other: firstMonthData.otherIncome !== null ? firstMonthData.otherIncome : 170000
+            };
+        }
+
+        function saveMonthlyData() {
+            if (!validateMonthlyData()) {
+                return; // Don't save if validation fails
+            }
+            
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const dsdFunding = parseFloat(document.getElementById('dsdFunding').value) || 0;
+            const otherIncome = parseFloat(document.getElementById('otherIncome').value) || 0;
+            
+            // Collect expense data
+            const expenses = [];
+            expenseCategories.forEach(category => {
+                const categoryId = category.replace(/[,\s]/g, '_');
+                const dsdSpent = parseFloat(document.getElementById(`dsd_${categoryId}`).value) || 0;
+                const otherSpent = parseFloat(document.getElementById(`other_${categoryId}`).value) || 0;
+                
+                expenses.push({
+                    category: category,
+                    dsdSpent: dsdSpent,
+                    otherSpent: otherSpent
+                });
+            });
+            
+            const monthData = getMonthlyData(year, month);
+            monthData.dsdFunding = dsdFunding;
+            monthData.otherIncome = otherIncome;
+            monthData.expenses = expenses;
+            
+            // If this is the first month of the quarter, propagate the funding to other months
+            if (isFirstMonthOfQuarter(month)) {
+                const currentQuarter = getCurrentQuarter(month);
+                const quarterMonths = financialData.quarters[currentQuarter].months;
+                
+                quarterMonths.forEach(qMonth => {
+                    if (qMonth !== month) {
+                        const qMonthData = getMonthlyData(year, qMonth);
+                        qMonthData.dsdFunding = dsdFunding;
+                        qMonthData.otherIncome = otherIncome;
+                    }
+                });
+            }
+            
+            // Update backup timestamp
+            financialData.lastBackup = new Date().toLocaleString('en-ZA');
+            localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+            
+            showStatus(`Data saved for ${getMonthName(month)} ${year} ✓`, 'success');
+            
+            // Update last saved timestamp
+            updateLastSaved();
+            updateBackupStatus();
+        }
+
+        function loadFinancialData() {
+            const saved = localStorage.getItem('mafuloFinancialData');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    financialData = { ...financialData, ...parsed };
+                    
+                    // Ensure new categories are added to existing data
+                    if (!financialData.settings) {
+                        financialData.settings = {
+                            categories: [...expenseCategories],
+                            budgets: { ...defaultBudgets }
+                        };
+                    } else {
+                        // Update the global expenseCategories array from loaded data
+                        expenseCategories = [...financialData.settings.categories];
+                    }
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                    showStatus('Error loading saved data', 'error');
+                }
+            }
+        }
+
+        function loadMonthData() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            
+            const funding = calculateCurrentFunding(year, month);
+            const monthData = getMonthlyData(year, month);
+            
+            // Load income data
+            document.getElementById('dsdFunding').value = funding.dsd;
+            document.getElementById('otherIncome').value = funding.other;
+            
+            // Disable income inputs if not first month of quarter
+            const isFirstMonth = isFirstMonthOfQuarter(month);
+            document.getElementById('dsdFunding').disabled = !isFirstMonth;
+            document.getElementById('otherIncome').disabled = !isFirstMonth;
+            
+            if (!isFirstMonth) {
+                document.getElementById('dsdFunding').classList.add('disabled-input');
+                document.getElementById('otherIncome').classList.add('disabled-input');
+            } else {
+                document.getElementById('dsdFunding').classList.remove('disabled-input');
+                document.getElementById('otherIncome').classList.remove('disabled-input');
+            }
+            
+            // Load expense data
+            monthData.expenses.forEach(expense => {
+                const categoryId = expense.category.replace(/[,\s]/g, '_');
+                const dsdInput = document.getElementById(`dsd_${categoryId}`);
+                const otherInput = document.getElementById(`other_${categoryId}`);
+                
+                if (dsdInput) dsdInput.value = expense.dsdSpent;
+                if (otherInput) otherInput.value = expense.otherSpent;
+                
+                // Check for budget excess on load
+                handleBudgetExcess(expense.category, dsdInput, otherInput, year, month);
+            });
+            
+            calculateTotals();
+            showStatus(`Loaded data for ${getMonthName(month)} ${year}`);
+        }
+
+        function resetCurrentMonth() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            
+            document.getElementById('dsdFunding').value = '';
+            document.getElementById('otherIncome').value = '';
+            
+            expenseCategories.forEach(category => {
+                const categoryId = category.replace(/[,\s]/g, '_');
+                const dsdInput = document.getElementById(`dsd_${categoryId}`);
+                const otherInput = document.getElementById(`other_${categoryId}`);
+                
+                if (dsdInput) dsdInput.value = '';
+                if (otherInput) otherInput.value = '';
+            });
+            
+            // Clear from stored data
+            if (financialData.monthlyData[year] && financialData.monthlyData[year][month]) {
+                financialData.monthlyData[year][month] = {
+                    dsdFunding: null,
+                    otherIncome: null,
+                    expenses: expenseCategories.map(category => ({
+                        category: category,
+                        dsdSpent: 0,
+                        otherSpent: 0
+                    }))
+                };
+                localStorage.setItem('mafuloFinancialData', JSON.stringify(financialData));
+            }
+            
+            calculateTotals();
+            showStatus('Current month data reset');
+        }
+
+        // === QUARTERLY REPORT FUNCTIONS ===
+        function generateQuarterlyReport() {
+            const quarter = document.getElementById('quarterSelect').value;
+            const year = document.getElementById('reportYearSelect').value;
+            
+            // Validate data before generating report
+            if (!validateQuarterlyData(year, quarter)) {
+                showStatus('Please complete all monthly data before generating quarterly report', 'error');
+                return;
+            }
+            
+            const quarterData = getQuarterlyData(year, quarter);
+            renderQuarterlyReport(quarterData, quarter, year);
+            
+            // Show completeness status
+            const completeness = getDataCompleteness(year, quarter);
+            showStatus(`Quarterly report generated! Data completeness: ${completeness.percentage}%`, 'success');
+            
+            document.getElementById('quarterlyReportSection').style.display = 'block';
+        }
+
+        function getQuarterlyData(year, quarter) {
+            const quarterMonths = financialData.quarters[`Q${quarter}`].months;
+            const firstMonth = financialData.quarters[`Q${quarter}`].startMonth;
+            
+            let quarterlyData = {
+                income: {
+                    dsdFunding: 0,
+                    otherIncome: 0,
+                    totalIncome: 0
+                },
+                expenses: {}
+            };
+            
+            // Initialize expense structure
+            expenseCategories.forEach(category => {
+                quarterlyData.expenses[category] = {
+                    budget: financialData.settings.budgets[category] || 0,
+                    dsdSpent: 0,
+                    otherSpent: 0,
+                    totalSpent: 0
+                };
+            });
+            
+            // Get income from first month only (not summed across months)
+            const firstMonthData = getMonthlyData(year, firstMonth);
+            quarterlyData.income.dsdFunding = firstMonthData.dsdFunding || 0;
+            quarterlyData.income.otherIncome = firstMonthData.otherIncome || 0;
+            quarterlyData.income.totalIncome = (firstMonthData.dsdFunding || 0) + (firstMonthData.otherIncome || 0);
+            
+            // Sum expenses from all months in the quarter
+            quarterMonths.forEach(month => {
+                const monthData = getMonthlyData(year, month);
+                
+                // Sum expenses
+                monthData.expenses.forEach(expense => {
+                    if (quarterlyData.expenses[expense.category]) {
+                        quarterlyData.expenses[expense.category].dsdSpent += expense.dsdSpent || 0;
+                        quarterlyData.expenses[expense.category].otherSpent += expense.otherSpent || 0;
+                        quarterlyData.expenses[expense.category].totalSpent += (expense.dsdSpent || 0) + (expense.otherSpent || 0);
+                    }
+                });
+            });
+            
+            return quarterlyData;
+        }
+
+        function renderQuarterlyReport(quarterlyData, quarter, year) {
+            const tbody = document.getElementById('quarterlyReportBody');
+            tbody.innerHTML = '';
+            
+            // === INCOME SECTION ===
+            // Add Income header
+            addReportRow(tbody, 'INCOME', 'header-row');
+            
+            // DSD Funding row
+            addReportRow(tbody, 
+                'Funding received from Department of Social Development',
+                quarterlyData.income.dsdFunding || 0,
+                '', '', '', 'income-row'
+            );
+            
+            // Other Income row
+            addReportRow(tbody,
+                'Other Income',
+                quarterlyData.income.otherIncome || 0,
+                '', '', '', 'income-row'
+            );
+            
+            // Total Income row
+            addReportRow(tbody,
+                'Total Income',
+                quarterlyData.income.totalIncome || 0,
+                '', '', '', 'total-row'
+            );
+            
+            // Empty row
+            addReportRow(tbody, '', '', '', '', '', 'empty-row');
+            addReportRow(tbody, '', '', '', '', '', 'empty-row');
+            
+            // === EXPENSES SECTION ===
+            // Add Expenses header
+            addReportRow(tbody, 'DETAIL', 'header-row');
+            addReportRow(tbody, 'EXPENSES', 'header-row');
+            addReportRow(tbody, 'Operating Expenses', 'subheader-row');
+            
+            // Expense rows
+            let totalBudget = 0;
+            let totalDSDSpent = 0;
+            let totalOtherSpent = 0;
+            let totalSpent = 0;
+            
+            expenseCategories.forEach(category => {
+                const expense = quarterlyData.expenses[category];
+                
+                addReportRow(tbody,
+                    category,
+                    expense.budget || 0,
+                    expense.dsdSpent || 0,
+                    expense.otherSpent || 0,
+                    expense.totalSpent || 0,
+                    'expense-row'
+                );
+                
+                totalBudget += expense.budget || 0;
+                totalDSDSpent += expense.dsdSpent || 0;
+                totalOtherSpent += expense.otherSpent || 0;
+                totalSpent += expense.totalSpent || 0;
+            });
+            
+            // Total Expenditure row
+            addReportRow(tbody,
+                'Total Expenditure',
+                totalBudget,
+                totalDSDSpent,
+                totalOtherSpent,
+                totalSpent,
+                'total-row'
+            );
+            
+            // Assets section (empty for now)
+            addReportRow(tbody, 'Assets (Specify)', 'header-row');
+            addReportRow(tbody, '-', '', '', '', '', 'empty-row');
+            addReportRow(tbody, '', '', '', '', '', 'empty-row');
+            
+            // Final Total Expenditure (duplicate from Excel)
+            addReportRow(tbody,
+                'Total Expenditure',
+                totalBudget,
+                totalDSDSpent,
+                totalOtherSpent,
+                totalSpent,
+                'total-row'
+            );
+            
+            // Surplus/Deficit calculation
+            const surplusDeficit = (quarterlyData.income.dsdFunding || 0) - totalDSDSpent;
+            addReportRow(tbody,
+                'Surplus/(deficit)',
+                '', '', '',
+                surplusDeficit,
+                surplusDeficit >= 0 ? 'surplus-row' : 'deficit-row'
+            );
+        }
+
+        function addReportRow(tbody, label, budget, dsdSpent, otherSpent, total, rowClass) {
+            const row = document.createElement('tr');
+            row.className = rowClass;
+            
+            row.innerHTML = `
+                <td>${label}</td>
+                <td class="amount-cell">${budget !== '' ? formatCurrencyPlain(budget) : ''}</td>
+                <td class="amount-cell">${dsdSpent !== '' ? formatCurrencyPlain(dsdSpent) : ''}</td>
+                <td class="amount-cell">${otherSpent !== '' ? formatCurrencyPlain(otherSpent) : ''}</td>
+                <td class="amount-cell">${total !== '' ? formatCurrencyPlain(total) : ''}</td>
+            `;
+            
+            tbody.appendChild(row);
+        }
+
+        // === UI RENDERING FUNCTIONS ===
+        function getMonthName(monthNumber) {
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            return months[parseInt(monthNumber) - 1] || 'Unknown';
+        }
+
+        function createExpenseRows() {
+            const tbody = document.getElementById('expensesBody');
+            tbody.innerHTML = '';
+            
+            expenseCategories.forEach(category => {
+                const categoryId = category.replace(/[,\s]/g, '_');
+                const budget = financialData.settings.budgets[category] || 0;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="expense-category">${category}</td>
+                    <td id="budget_${categoryId}" class="amount-cell">
+                        <div class="budget-display">
+                            ${formatCurrency(budget)}
+                            <span class="budget-remaining remaining-budget-positive">
+                                Original: ${formatCurrencyPlain(budget)} | 
+                                Remaining: ${formatCurrencyPlain(budget)}
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="currency-input">
+                            <input type="number" id="dsd_${categoryId}" value="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="currency-input">
+                            <input type="number" id="other_${categoryId}" value="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </td>
+                    <td id="total_${categoryId}" class="amount-cell"><span class="zar-symbol">R</span> 0.00</td>
+                `;
+                tbody.appendChild(row);
+                
+                // Add event listeners for budget protection
+                const dsdInput = document.getElementById(`dsd_${categoryId}`);
+                const otherInput = document.getElementById(`other_${categoryId}`);
+                
+                dsdInput.addEventListener('input', function() {
+                    const year = document.getElementById('yearSelect').value;
+                    const month = document.getElementById('monthSelect').value;
+                    
+                    // Check for budget excess
+                    const transferOccurred = handleBudgetExcess(category, dsdInput, otherInput, year, month);
+                    
+                    // Always recalculate totals
+                    calculateTotals();
+                    
+                    // If transfer occurred, focus on the DSD input to show user the change
+                    if (transferOccurred) {
+                        dsdInput.focus();
+                    }
+                });
+                
+                otherInput.addEventListener('input', calculateTotals);
+            });
+        }
+
+        // === INITIALIZATION ===
+        function initializeApp() {
+            loadFinancialData();
+            initializeYearDropdown();
+            createExpenseRows();
+            
+            // Set current month as default
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentYear = currentDate.getFullYear();
+            
+            document.getElementById('monthSelect').value = currentMonth;
+            
+            // Set current quarter as default
+            const currentQuarter = getCurrentQuarter(String(currentMonth));
+            document.getElementById('quarterSelect').value = currentQuarter.replace('Q', '');
+            
+            // Load current month data
+            loadMonthData();
+            
+            // Add event listeners
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                saveMonthlyData();
+                updateProgressDisplay();
+            });
+            
+            document.getElementById('loadBtn').addEventListener('click', loadMonthData);
+            document.getElementById('resetBtn').addEventListener('click', resetCurrentMonth);
+            document.getElementById('quarterlyReportBtn').addEventListener('click', function() {
+                document.getElementById('quarterlyReportSection').style.display = 'block';
+                generateQuarterlyReport();
+            });
+            
+            document.getElementById('generateQuarterlyReport').addEventListener('click', generateQuarterlyReport);
+            document.getElementById('exportExcel').addEventListener('click', exportToExcel);
+            document.getElementById('exportAllData').addEventListener('click', exportAllData);
+            document.getElementById('importData').addEventListener('click', function() {
+                document.getElementById('importFileInput').click();
+            });
+            document.getElementById('importFileInput').addEventListener('change', importAllData);
+            document.getElementById('resetAllData').addEventListener('click', resetAllData);
+            document.getElementById('editBudgetBtn').addEventListener('click', openBudgetEditor);
+            document.getElementById('manageCategoriesBtn').addEventListener('click', openCategoryManager);
+            document.getElementById('showPastReportsBtn').addEventListener('click', showPastReports);
+            document.getElementById('closePastReportsBtn').addEventListener('click', closePastReports);
+            
+            document.getElementById('dsdFunding').addEventListener('input', calculateTotals);
+            document.getElementById('otherIncome').addEventListener('input', calculateTotals);
+            
+            document.getElementById('monthSelect').addEventListener('change', function() {
+                loadMonthData();
+                updateProgressDisplay();
+            });
+            
+            document.getElementById('yearSelect').addEventListener('change', function() {
+                loadMonthData();
+                updateProgressDisplay();
+            });
+            
+            // Initial progress display
+            updateProgressDisplay();
+            updateBackupStatus();
+            
+            console.log('Mafulo Financial Tracker initialized');
+        }
+
+        // Start the application when the page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
